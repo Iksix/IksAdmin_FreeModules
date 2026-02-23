@@ -10,13 +10,25 @@ namespace IksAdmin_FunCommands;
 public class Main : AdminModule
 {
     public override string ModuleName => "IksAdmin_FunCommands";
-    public override string ModuleVersion => "1.0.7";
-    public override string ModuleAuthor => "iks__";
+    public override string ModuleVersion => "1.0.7 (Fix 1.0.1)";
+    public override string ModuleAuthor => "iks__ | Ꭾѣ₰ℋﾉҋ";
 
     public static PluginConfig Config = null!;
 
     public static IStringLocalizer StringLocalizer = null!;
-    
+
+    public static Main MainInstance { get; private set; } = null!;
+
+    public override void Load(bool hotReload)
+    {
+        MainInstance = this;
+
+        RegisterListener<Listeners.OnTick>(OnTick);
+    }
+    private void OnTick()
+    {
+        FunFunctions.OnTick();
+    }
     /*
     Для теста в будущем
      
@@ -59,6 +71,9 @@ public class Main : AdminModule
         // [1.0.6]
         Api.RegisterPermission("fun_commands.freeze", defaultFlag);
         Api.RegisterPermission("fun_commands.give", defaultFlag);
+        // [Fix 1.0.1]
+        Api.RegisterPermission("fun_commands.playertp", defaultFlag);
+        Api.RegisterPermission("fun_commands.changemap", defaultFlag);
         
         
         RegisterEventHandler<EventPlayerHurt>(FunFunctions.OnPlayerHurt);
@@ -91,7 +106,7 @@ public class Main : AdminModule
 
     private HookResult OnMenuOpen(CCSPlayerController player, IDynamicMenu menu, IMenu gameMenu)
     {
-        if (menu.Id != "iksadmin:menu:main") return HookResult.Continue;
+        if (menu.Id != "iksadmin:menu:main") return HookResult.Continue;        
         
         menu.AddMenuOption("fun_commands", Localizer["MenuTitle.FunCommands"], (p, _) =>
         {
@@ -280,6 +295,25 @@ public class Main : AdminModule
             Cmd.GiveWeapon,
             minArgs: 2
         );
+        // FIX
+        Api.AddNewCommand(
+            "playertp",
+            "Teleport Player to Player",
+            "fun_commands.playertp",
+            "css_playertp <#uid/#steamId/name/@...> <#uid/#steamId/name>",
+            Cmd.PlayerTp,
+            minArgs: 2
+        );
+        Api.AddNewCommand(
+            "changemap",
+            "Changes the card after a while",
+            "fun_commands.changemap",
+            "css_changemap <map_name> [timer]",
+            Cmd.ChangeMap,
+            minArgs: 1
+        );
+
+        
         
     }
 }
